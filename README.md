@@ -1,7 +1,7 @@
-# WHEA Check
+# WHEA Check 2.0.0
 
 Portable Windows Hardware Error Architecture (WHEA) monitor for the system tray.  
-Version **1.1.0** · Author: **Maksym Shekhovtsov** · © 2026 Maksym Shekhovtsov. All rights reserved.
+Version **2.0.0** · Author: **Maksym Shekhovtsov** · © 2026–2027 Maksym Shekhovtsov. All rights reserved.
 
 [English](#english) · [Français](#français) · [Русский](#русский)
 
@@ -9,160 +9,154 @@ Version **1.1.0** · Author: **Maksym Shekhovtsov** · © 2026 Maksym Shekhovtso
 
 ## English
 
-[↑ Back to top](#whea-check)
+[Back to top](#whea-check-200)
 
-WHEA Check is a lightweight portable utility that runs in the Windows system tray and monitors hardware errors reported by Windows Hardware Error Architecture (WHEA).
+WHEA Check is a lightweight portable utility for Windows 10 and Windows 11 that monitors hardware errors reported by Windows Hardware Error Architecture (WHEA), keeps a searchable error history, decodes CPER/WhLg records and produces safe diagnostic reports. It runs in the system tray and requires no installation, administrator rights, external DLLs or network access.
 
 ### Features
 
-- Monitors `Microsoft-Windows-WHEA-Logger` events through an event-log subscription; no periodic hardware polling.
-- Identifies related hardware from structured event data (PCI/PCIe, Root Port, connected devices, NVMe drives) without hard-coding a PC model.
-- Decodes PCI Express Advanced Error Reporting (AER) registers for the confirmed WHEA-Logger Event ID 17 version 1 schema.
-- Shows focus-stealing-free pop-up notifications with duplicate grouping and overflow handling.
-- Writes plain-text monthly event logs and a diagnostic log next to the EXE.
-- Supports light and dark themes, DPI scaling and Windows high contrast.
-- Embeds three complete interface languages — English, Français, Русский — with automatic Windows-language selection and instant switching in Settings without restarting monitoring. No language DLLs or external translation files are used.
-- Portable: one `WHEACheck.exe`, no installation, no administrator rights, no registry changes, no telemetry, no internet connection.
+- **Windows WHEA monitoring** — event-driven subscription to `Microsoft-Windows-WHEA-Logger`, pop-up notifications without stealing focus, duplicate grouping and overflow handling.
+- **Hardware error history** — on-demand view of System/WHEA-Logger, Microsoft-Windows-Kernel-WHEA/Errors and Operational events with filters, search, separated statistics and a safe summary. Viewing history does not change the checkpoint or application logs.
+- **CPER and WhLg decoding** — binary decoding of Common Platform Error Records and supported WhLg records, including header, section descriptors, timestamps and flags.
+- **Extended PCI Express and AER diagnostics** — Express Capability, Device/Link/Root/Bridge registers, AER status, masks, severity, Header Log, Downstream Port Containment (DPC) and Link Capabilities 2.
+- **PCIe link speed and width information** — negotiated link speed, lane width and supported capabilities reported for the event (state at event time, not a live link monitor; a lower negotiated speed or width is not treated as a fault).
+- **Processor error decoding** — supported Intel and AMD machine-check errors (MCA/SMCA, status, bank/APIC, model-specific codes where documented) and ARM Processor Error sections.
+- **Memory and ECC diagnostics** — supported WHEA memory error records (73/80/96-byte layouts, error status, channel/rank/bank information where present).
+- **Cross-log correlation** — correlates WHEA-Logger events with Kernel-WHEA/Errors CPER records using BDF, VID/DID, AER registers, APIC/bank, section type and time; ambiguous cases are shown as groups without guessing.
+- **XML, HEX and CPER import** — local decoding of Windows event XML, RawData HEX, binary CPER and supported WhLg data. Imported records are isolated from live statistics, logs and the checkpoint.
+- **Safe and full JSON export** — Safe export is the default and uses a strict allowlist of typed fields (no device names, free-form descriptions, FRU, serial numbers, paths, RawXml/RawData or platform identifiers). Full export preserves complete technical data and is clearly labelled.
+- **Notifications and text logs** — monthly hardware event logs and a diagnostic log stored next to the EXE.
+- **Three languages** — English, Français and Русский, selected automatically from Windows or changed instantly in settings.
+- **Light and dark themes** — DPI scaling and Windows high contrast support.
+- **Portable single EXE** — one `WHEACheck.exe` for Windows Forms / .NET Framework 4.8, AnyCPU, no installation and no external dependencies.
+- **No telemetry** — no analytics, no cloud services and no internet connections.
 
-### Requirements
+### Download
+
+- [Latest WHEACheck.exe](https://github.com/ShekhovtsovMaksym/WHEA-Check/releases/latest/download/WHEACheck.exe)
+- [All releases](https://github.com/ShekhovtsovMaksym/WHEA-Check/releases)
+- [Report an issue](https://github.com/ShekhovtsovMaksym/WHEA-Check/issues)
+
+**WHEA Check 2.0.0:** `WHEACheck.exe` — 1,175,552 bytes (1,148 KiB)  
+**SHA-256:** `4A9583479D5F7F9C4D3146D30E588700709751CE6751207350234B6FF6093303`
+
+### Requirements and launch
 
 - Windows 10 or Windows 11.
 - .NET Framework 4.8.
 - A writable folder for `WHEACheck.exe` and its data files. Administrator rights are not required.
 
-### Launch and download
+Place `WHEACheck.exe` in a separate writable folder and run it. The application starts in the system tray and creates `Logs\`, `state.ini` and, when settings are saved, `settings.ini` beside the EXE. Double-click the tray icon to open the last event or the current service notice. Existing `settings.ini` and `state.ini` from version 1.1.0 are read and preserved. Optional: **Settings → System → Start with Windows** creates a Startup shortcut for the current user.
 
-Download `WHEACheck.exe` directly from [latest release](https://github.com/ShekhovtsovMaksym/WHEA-Check/releases/latest/download/WHEACheck.exe), or browse [all releases](https://github.com/ShekhovtsovMaksym/WHEA-Check/releases). To report a problem, use [Issues](https://github.com/ShekhovtsovMaksym/WHEA-Check/issues).
+### Privacy and limitations
 
-Place `WHEACheck.exe` in a separate writable folder and run it. The application goes straight to the system tray and creates `Logs\`, `state.ini` and, when settings are saved, `settings.ini` beside the EXE. Double-click the tray icon to open the last error or the current service notice.
-
-Optional autostart: **Settings → System → Start with Windows** creates a shortcut for the current user in the Startup folder (no registry changes). The **Display language** list offers Automatically (Windows), English, Français and Русский.
-
-WHEA Check records Windows WHEA events and does not claim to identify the exact cause of a hardware failure or to match every internal counter of diagnostic tools such as HWiNFO.
-
-### System tray states
-
-- **Green, check mark** — monitoring active, no errors recorded this session.
-- **Amber, exclamation mark** — confirmed corrected hardware errors.
-- **Red, cross** — confirmed uncorrected (severe) hardware errors.
-- **Blue, question mark** — events with an undetermined correction state.
-- **Gray, dash** — monitoring unavailable; subscription recovery is in progress.
-
-### Logs
-
-- `Logs\WHEA-YYYY-MM.log` — hardware events, one block per event, UTF-8, one file per calendar month. Contains event details, hardware/topology, PCI Express parameters, AER decode, the original Windows message and additional data. Records are written in the selected interface language; existing blocks are not rewritten after a language change.
-- `Logs\Diagnostic.log` — internal diagnostic messages, rotated at 1 MB.
-- On a file error the event is not confirmed and the checkpoint is not advanced; writes are retried with limits and the state is reported to the user.
+Safe export is the default. Full JSON export contains technical identifiers, FRU text, serial numbers, platform GUIDs, raw data/XML and free-form diagnostic strings — review it before sharing. WHEA Check records and explains Windows WHEA events and does not claim to identify the exact cause of a hardware failure or to provide complete support for every processor model, every WhLg payload or native Windows ARM64. Full export remains available in the local application for diagnostics.
 
 ### Author
 
 **Maksym Shekhovtsov** — author and developer.  
-© 2026 Maksym Shekhovtsov. All rights reserved.
+© 2026–2027 Maksym Shekhovtsov. All rights reserved.
 
 ---
 
 ## Français
 
-[↑ Retour en haut](#whea-check)
+[Retour en haut](#whea-check-200)
 
-WHEA Check est un utilitaire portable léger qui fonctionne dans la zone de notification de Windows et surveille les erreurs matérielles signalées par Windows Hardware Error Architecture (WHEA).
+WHEA Check est un utilitaire portable léger pour Windows 10 et Windows 11 qui surveille les erreurs matérielles signalées par Windows Hardware Error Architecture (WHEA), conserve un historique consultable, décode les enregistrements CPER/WhLg et produit des rapports de diagnostic sécurisés. Il s'exécute dans la zone de notification, sans installation, sans droits d'administrateur, sans DLL externes et sans accès réseau.
 
 ### Fonctionnalités
 
-- Surveille les événements `Microsoft-Windows-WHEA-Logger` via un abonnement au journal d’événements, sans interrogation périodique du matériel.
-- Identifie le matériel associé à partir des données structurées de l’événement (PCI/PCIe, Root Port, périphériques connectés, disques NVMe) sans dépendre d’un modèle de PC.
-- Décode les registres PCI Express Advanced Error Reporting (AER) pour le schéma confirmé WHEA-Logger Event ID 17 version 1.
-- Affiche des notifications surgissantes sans voler le focus, avec regroupement des doublons et gestion du débordement.
-- Enregistre des journaux texte mensuels des événements et un journal de diagnostic à côté de l’EXE.
-- Prend en charge les thèmes clair et sombre, la mise à l’échelle DPI et le contraste élevé de Windows.
-- Intègre trois langues complètes — Français, English, Русский — avec choix automatique selon la langue de Windows et changement immédiat dans les paramètres sans redémarrer la surveillance. Aucune DLL de langue ni fichier de traduction externe n’est utilisé.
-- Portable : un seul `WHEACheck.exe`, sans installation, sans droits d’administrateur, sans modification du Registre, sans télémétrie et sans connexion Internet.
+- **Surveillance WHEA de Windows** — abonnement événementiel à `Microsoft-Windows-WHEA-Logger`, notifications sans vol de focus, regroupement des doublons et gestion des débordements.
+- **Historique des erreurs matérielles** — consultation à la demande des événements System/WHEA-Logger, Microsoft-Windows-Kernel-WHEA/Errors et Operational avec filtres, recherche, statistiques séparées et résumé sécurisé. La consultation ne modifie ni le point de contrôle ni les journaux.
+- **Décodage CPER et WhLg** — décodage binaire des Common Platform Error Records et des enregistrements WhLg pris en charge : en-tête, descripteurs de sections, horodatages et drapeaux.
+- **Diagnostic PCI Express et AER étendu** — Express Capability, registres Device/Link/Root/Bridge, statuts, masques et sévérité AER, Header Log, Downstream Port Containment (DPC) et Link Capabilities 2.
+- **Vitesse et largeur de liaison PCIe** — vitesse négociée, largeur de voies et capacités prises en charge indiquées pour l'événement (état au moment de l'événement, pas une surveillance en direct ; une vitesse ou une largeur inférieure n'est pas considérée comme une panne).
+- **Décodage des erreurs processeur** — erreurs machine-check Intel et AMD prises en charge (MCA/SMCA, statut, banque/APIC, codes spécifiques documentés) et sections ARM Processor Error.
+- **Diagnostic mémoire et ECC** — enregistrements d'erreurs mémoire WHEA pris en charge (formats 73/80/96 octets, statut, canal/rang/banque lorsqu'ils sont présents).
+- **Corrélation entre journaux** — rapproche les événements WHEA-Logger et les enregistrements CPER Kernel-WHEA/Errors à partir du BDF, VID/DID, registres AER, APIC/banque, type de section et heure ; les cas ambigus sont présentés par groupes sans choix arbitraire.
+- **Import XML, HEX et CPER** — décodage local du XML d'événement Windows, du RawData HEX, des CPER binaires et des données WhLg prises en charge. Les données importées restent isolées des statistiques, journaux et point de contrôle actifs.
+- **Export JSON sécurisé et complet** — l'export sécurisé est le mode par défaut et applique une liste blanche stricte de champs typés (sans noms d'appareils, descriptions libres, FRU, numéros de série, chemins, RawXml/RawData ni identifiants de plateforme). L'export complet conserve toutes les données techniques et est clairement signalé.
+- **Notifications et journaux texte** — journaux mensuels d'événements matériels et journal de diagnostic enregistrés à côté de l'EXE.
+- **Trois langues** — English, Français et Русский, choisies automatiquement selon Windows ou modifiables immédiatement dans les paramètres.
+- **Thèmes clair et sombre** — mise à l'échelle DPI et contraste élevé de Windows.
+- **EXE portable unique** — un seul `WHEACheck.exe` pour Windows Forms / .NET Framework 4.8, AnyCPU, sans installation ni dépendances externes.
+- **Aucune télémétrie** — pas d'analytique, pas de services cloud, pas de connexions Internet.
 
-### Configuration requise
+### Téléchargement
+
+- [Dernier WHEACheck.exe](https://github.com/ShekhovtsovMaksym/WHEA-Check/releases/latest/download/WHEACheck.exe)
+- [Toutes les versions](https://github.com/ShekhovtsovMaksym/WHEA-Check/releases)
+- [Signaler un problème](https://github.com/ShekhovtsovMaksym/WHEA-Check/issues)
+
+**WHEA Check 2.0.0 :** `WHEACheck.exe` — 1 175 552 octets (1 148 Kio)  
+**SHA-256 :** `4A9583479D5F7F9C4D3146D30E588700709751CE6751207350234B6FF6093303`
+
+### Configuration requise et lancement
 
 - Windows 10 ou Windows 11.
 - .NET Framework 4.8.
-- Un dossier accessible en écriture pour `WHEACheck.exe` et ses fichiers de données. Les droits d’administrateur ne sont pas nécessaires.
+- Un dossier accessible en écriture pour `WHEACheck.exe` et ses fichiers de données. Les droits d'administrateur ne sont pas nécessaires.
 
-### Lancement et téléchargement
+Placez `WHEACheck.exe` dans un dossier accessible en écriture distinct et lancez-le. L'application démarre dans la zone de notification et crée `Logs\`, `state.ini` et, à l'enregistrement des paramètres, `settings.ini` à côté de l'EXE. Double-cliquez sur l'icône pour ouvrir le dernier événement ou le message de service en cours. Les fichiers `settings.ini` et `state.ini` de la version 1.1.0 sont lus et conservés. En option : **Paramètres → Système → Démarrer avec Windows** crée un raccourci de démarrage pour l'utilisateur actuel.
 
-Téléchargez directement `WHEACheck.exe` depuis la [dernière version](https://github.com/ShekhovtsovMaksym/WHEA-Check/releases/latest/download/WHEACheck.exe), ou consultez [toutes les versions](https://github.com/ShekhovtsovMaksym/WHEA-Check/releases). Pour signaler un problème, utilisez [Issues](https://github.com/ShekhovtsovMaksym/WHEA-Check/issues).
+### Confidentialité et limites
 
-Placez `WHEACheck.exe` dans un dossier accessible en écriture distinct et lancez-le. L’application passe directement dans la zone de notification et crée `Logs\`, `state.ini` et, à l’enregistrement des paramètres, `settings.ini` à côté de l’EXE. Double-cliquez sur l’icône pour ouvrir la dernière erreur ou le message de service en cours.
-
-Démarrage automatique facultatif : **Paramètres → Système → Démarrer avec Windows** crée un raccourci pour l’utilisateur actuel dans le dossier Démarrage (sans modification du Registre). La liste **Langue de l’interface** propose Automatiquement (Windows), English, Français et Русский.
-
-WHEA Check enregistre les événements WHEA de Windows et ne prétend pas déterminer avec certitude la cause exacte d’une panne matérielle ni reproduire tous les compteurs internes d’outils comme HWiNFO.
-
-### États de l’icône dans la zone de notification
-
-- **Vert, coche** — surveillance active, aucune erreur enregistrée pendant cette session.
-- **Ambre, point d’exclamation** — erreurs matérielles corrigées confirmées.
-- **Rouge, croix** — erreurs matérielles non corrigées (graves) confirmées.
-- **Bleu, point d’interrogation** — événements dont l’état de correction est indéterminé.
-- **Gris, tiret** — surveillance indisponible ; rétablissement de l’abonnement en cours.
-
-### Journaux
-
-- `Logs\WHEA-YYYY-MM.log` — événements matériels, un bloc par événement, UTF-8, un fichier par mois calendaire. Contient les détails de l’événement, le matériel et la topologie, les paramètres PCI Express, le décodage AER, le message Windows d’origine et les données supplémentaires. Les enregistrements utilisent la langue d’interface sélectionnée ; les blocs existants ne sont pas réécrits après un changement de langue.
-- `Logs\Diagnostic.log` — messages de diagnostic internes, rotation à 1 Mo.
-- En cas d’erreur d’écriture, l’événement n’est pas confirmé et le point de contrôle n’avance pas ; les tentatives sont limitées et l’état est signalé à l’utilisateur.
+L'export sécurisé est le mode par défaut. L'export JSON complet contient des identifiants techniques, du texte FRU, des numéros de série, des GUID de plateforme, des données/XML bruts et des chaînes de diagnostic libres — vérifiez-le avant de le partager. WHEA Check enregistre et explique les événements WHEA de Windows et ne prétend pas identifier avec certitude la cause exacte d'une panne matérielle ni prendre en charge tous les modèles de processeurs, toutes les charges utiles WhLg ou Windows ARM64 natif. L'export complet reste disponible localement dans l'application pour le diagnostic.
 
 ### Auteur
 
 **Maksym Shekhovtsov** — auteur et développeur.  
-© 2026 Maksym Shekhovtsov. Tous droits réservés.
+© 2026–2027 Maksym Shekhovtsov. Tous droits réservés.
 
 ---
 
 ## Русский
 
-[↑ В начало](#whea-check)
+[Наверх](#whea-check-200)
 
-WHEA Check — лёгкая портативная утилита для системного трея Windows, которая отслеживает аппаратные ошибки Windows Hardware Error Architecture (WHEA).
+WHEA Check — лёгкая портативная программа для Windows 10 и Windows 11, которая отслеживает аппаратные ошибки Windows Hardware Error Architecture (WHEA), ведёт историю ошибок, декодирует записи CPER/WhLg и формирует безопасные диагностические отчёты. Работает в системном трее и не требует установки, прав администратора, внешних DLL и доступа в Интернет.
 
 ### Возможности
 
-- Подписка на события `Microsoft-Windows-WHEA-Logger` через журнал событий Windows без периодического опроса оборудования.
-- Определение связанного оборудования по структурированным данным события (PCI/PCIe, Root Port, подключённые устройства, накопители NVMe) без привязки к конкретной модели ПК.
-- Расшифровка регистров PCI Express Advanced Error Reporting (AER) для подтверждённого шаблона WHEA-Logger Event ID 17 версии 1.
-- Всплывающие уведомления без захвата фокуса, с группировкой повторных событий и обработкой переполнения.
-- Текстовые месячные журналы событий и диагностический журнал рядом с EXE.
-- Светлая и тёмная темы, поддержка масштабирования DPI и высокой контрастности Windows.
-- Три полных языка интерфейса — Русский, English, Français — с автоматическим выбором по языку Windows и мгновенным переключением в настройках без перезапуска мониторинга. Внешние языковые DLL и файлы переводов не используются.
-- Портативность: один `WHEACheck.exe`, без установки, прав администратора, изменений реестра, телеметрии и подключения к интернету.
+- **Мониторинг WHEA в Windows** — событийная подписка на `Microsoft-Windows-WHEA-Logger`, всплывающие уведомления без перехвата фокуса, группировка дубликатов и обработка переполнения.
+- **История аппаратных ошибок** — просмотр по запросу событий System/WHEA-Logger, Microsoft-Windows-Kernel-WHEA/Errors и Operational с фильтрами, поиском, раздельной статистикой и безопасной сводкой. Просмотр истории не изменяет checkpoint и журналы приложения.
+- **Декодирование CPER и WhLg** — разбор бинарных записей Common Platform Error Record и поддерживаемых записей WhLg: заголовок, дескрипторы секций, метки времени и флаги.
+- **Расширенная диагностика PCI Express и AER** — Express Capability, регистры Device/Link/Root/Bridge, статусы, маски и важность AER, Header Log, Downstream Port Containment (DPC) и Link Capabilities 2.
+- **Информация о скорости и ширине PCIe-соединения** — согласованные скорость и ширина линии, а также поддерживаемые возможности на момент события (состояние в событии, а не постоянный мониторинг линии; меньшая скорость или ширина не считается неисправностью).
+- **Расшифровка ошибок процессора** — поддерживаемые ошибки Intel и AMD (MCA/SMCA, статус, банк/APIC, документированные модельные коды) и секции ARM Processor Error.
+- **Диагностика памяти и ECC** — поддерживаемые записи ошибок памяти WHEA (форматы 73/80/96 байт, статус, канал/ранг/банк при наличии).
+- **Сопоставление данных нескольких журналов** — связывает события WHEA-Logger и записи CPER Kernel-WHEA/Errors по BDF, VID/DID, регистрам AER, APIC/банку, типу секции и времени; неоднозначные случаи показываются группами без угадывания.
+- **Импорт XML, HEX и CPER** — локальное декодирование XML события Windows, RawData HEX, бинарных CPER и поддерживаемых WhLg. Импортированные данные изолированы от живой статистики, журналов и checkpoint.
+- **Безопасный и полный экспорт JSON** — безопасный экспорт используется по умолчанию и применяет строгий разрешённый перечень типизированных полей (без имён устройств, свободных описаний, FRU, серийных номеров, путей, RawXml/RawData и идентификаторов платформы). Полный экспорт сохраняет всю техническую диагностику и явно обозначается.
+- **Уведомления и текстовые журналы** — ежемесячные журналы аппаратных событий и диагностический журнал рядом с EXE.
+- **Три языка** — English, Français и Русский; выбираются автоматически по языку Windows или переключаются сразу в настройках.
+- **Светлая и тёмная темы** — масштабирование DPI и высокая контрастность Windows.
+- **Портативный одиночный EXE** — один `WHEACheck.exe` для Windows Forms / .NET Framework 4.8, AnyCPU, без установки и внешних зависимостей.
+- **Без телеметрии** — нет аналитики, облачных сервисов и сетевых обращений.
 
-### Системные требования
+### Скачивание
+
+- [Последний WHEACheck.exe](https://github.com/ShekhovtsovMaksym/WHEA-Check/releases/latest/download/WHEACheck.exe)
+- [Все выпуски](https://github.com/ShekhovtsovMaksym/WHEA-Check/releases)
+- [Сообщить о проблеме](https://github.com/ShekhovtsovMaksym/WHEA-Check/issues)
+
+**WHEA Check 2.0.0:** `WHEACheck.exe` — 1 175 552 байта (1 148 КиБ)  
+**SHA-256:** `4A9583479D5F7F9C4D3146D30E588700709751CE6751207350234B6FF6093303`
+
+### Системные требования и запуск
 
 - Windows 10 или Windows 11.
 - .NET Framework 4.8.
-- Доступная для записи папка для `WHEACheck.exe` и файлов данных. Права администратора не требуются.
+- Папка, доступная для записи, для `WHEACheck.exe` и файлов данных. Права администратора не требуются.
 
-### Запуск и загрузка
+Скопируйте `WHEACheck.exe` в отдельную доступную для записи папку и запустите. Приложение запускается в системном трее и создаёт рядом с EXE папку `Logs\`, файл `state.ini` и, при сохранении настроек, `settings.ini`. Двойной щелчок по значку открывает последнее событие или текущее служебное сообщение. Существующие `settings.ini` и `state.ini` версии 1.1.0 читаются и сохраняются без потери значений. Дополнительно: **Настройки → Система → Запускать с Windows** создаёт ярлык автозапуска для текущего пользователя.
 
-Скачайте `WHEACheck.exe` напрямую: [WHEACheck.exe](https://github.com/ShekhovtsovMaksym/WHEA-Check/releases/latest/download/WHEACheck.exe); все выпуски доступны на странице [Releases](https://github.com/ShekhovtsovMaksym/WHEA-Check/releases). Чтобы сообщить о проблеме, откройте [Issues](https://github.com/ShekhovtsovMaksym/WHEA-Check/issues).
+### Конфиденциальность и ограничения
 
-Поместите `WHEACheck.exe` в отдельную доступную для записи папку и запустите. Приложение сразу уходит в системный трей и создаёт рядом с EXE папку `Logs\`, файл `state.ini`, а при сохранении настроек — `settings.ini`. Двойной клик по значку открывает последнюю ошибку или текущее служебное сообщение.
-
-Автозагрузка по желанию: **Настройки → Система → Запускать вместе с Windows** создаёт ярлык текущего пользователя в папке «Автозагрузка» (реестр не изменяется). В списке **Язык интерфейса** доступны «Автоматически (Windows)», Русский, English и Français.
-
-WHEA Check регистрирует события WHEA Windows и не обещает абсолютной точности определения причины неисправности оборудования или совпадения со всеми внутренними счётчиками программ вроде HWiNFO.
-
-### Состояния значка в трее
-
-- **Зелёный, галочка** — мониторинг активен, ошибок за сеанс нет.
-- **Янтарный, восклицательный знак** — подтверждённые исправленные аппаратные ошибки.
-- **Красный, крест** — подтверждённые неисправленные (серьёзные) аппаратные ошибки.
-- **Синий, вопросительный знак** — события с неопределённым состоянием исправления.
-- **Серый, черта** — мониторинг недоступен, выполняется восстановление подписки.
-
-### Журналы
-
-- `Logs\WHEA-YYYY-MM.log` — аппаратные события, один блок на событие, UTF-8, один файл на календарный месяц. Содержит сведения о событии, оборудовании и топологии, параметры PCI Express, расшифровку AER, оригинальное сообщение Windows и дополнительные данные. Записи ведутся на выбранном языке интерфейса; старые блоки при смене языка не переписываются.
-- `Logs\Diagnostic.log` — внутренние диагностические сообщения, ротация при 1 МБ.
-- При ошибке записи событие не подтверждается и checkpoint не продвигается; повторные попытки ограничены, состояние сообщается пользователю.
+Безопасный экспорт используется по умолчанию. Полный экспорт JSON содержит технические идентификаторы, текст FRU, серийные номера, GUID платформы, необработанные данные/XML и свободные диагностические строки — проверяйте его перед публикацией. WHEA Check регистрирует и поясняет события WHEA Windows и не претендует на точное определение причины аппаратной неисправности, а также на полную поддержку всех моделей процессоров, всех WhLg payload и нативной работы Windows ARM64. Полный экспорт остаётся доступным локально в приложении для диагностики.
 
 ### Автор
 
 **Maksym Shekhovtsov** — автор и разработчик.  
-© 2026 Maksym Shekhovtsov. Все права защищены.
+© 2026–2027 Maksym Shekhovtsov. Все права защищены.
